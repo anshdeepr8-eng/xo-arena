@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>XO Arena — Championship Mode</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d18;
+      --panel: #111827;
+      --panel-raised: #172235;
+      --line: #26334a;
+      --muted: #91a0b8;
+      --text: #f4f6fb;
+      --blue: #6d8cff;
+      --gold: #f4c66a;
+      --red: #ff6d7f;
+      --green: #63d6ad;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 18px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -20%, #263b67 0, transparent 52%),
+        var(--bg);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(100%, 980px); margin: 0 auto; }
+    .topline { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:11px; font-size:14px; font-weight:800; letter-spacing:.14em; }
+    .brand-mark { display:grid; place-items:center; width:38px; height:38px; border:1px solid #536a9b; border-radius:12px; color:var(--gold); background:#182442; font-size:19px; }
+    .eyebrow { color:var(--muted); font-size:11px; font-weight:750; letter-spacing:.16em; text-transform:uppercase; }
+    .shell { padding:clamp(20px, 4vw, 36px); border:1px solid var(--line); border-radius:22px; background:linear-gradient(145deg, rgba(20,30,49,.97), rgba(13,20,34,.98)); box-shadow:0 24px 80px #0007; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin-bottom:10px; font-size:clamp(30px, 6vw, 48px); line-height:1.08; letter-spacing:-.045em; }
+    h2 { margin-bottom:8px; font-size:clamp(24px, 4vw, 32px); letter-spacing:-.035em; }
+    h3 { margin-bottom:13px; font-size:16px; }
+    .muted { color:var(--muted); }
+    .gold { color:var(--gold); }
+    .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:28px; align-items:center; padding:14px 0 28px; }
+    .hero-copy { max-width:540px; }
+    .hero-copy .eyebrow { margin-bottom:13px; color:var(--gold); }
+    .hero-copy p { max-width:470px; margin:0; color:var(--muted); font-size:16px; }
+    .hero-art { min-height:205px; display:grid; place-items:center; position:relative; overflow:hidden; border:1px solid #2d3b58; border-radius:18px; background:radial-gradient(circle at center, #25375c 0, #131c30 64%); }
+    .hero-art::before,.hero-art::after { content:""; position:absolute; border:1px solid #50638a55; border-radius:50%; width:205px; height:205px; }
+    .hero-art::after { width:270px; height:270px; }
+    .glyphs { z-index:1; display:flex; align-items:center; gap:20px; font-size:76px; font-weight:900; letter-spacing:-.08em; }
+    .glyphs span:first-child { color:var(--red); text-shadow:0 0 32px #ff6d7f55; }
+    .glyphs span:last-child { color:var(--blue); text-shadow:0 0 32px #6d8cff55; }
+    .divider { height:1px; margin:0 0 26px; background:var(--line); }
+    .profile { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:25px; padding:18px; border:1px solid var(--line); border-radius:15px; background:#0b1220; }
+    .profile-name { font-weight:750; font-size:17px; }
+    .stats { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:9px; }
+    .stat { min-width:0; padding:12px 8px; border:1px solid var(--line); border-radius:11px; background:var(--panel); text-align:center; }
+    .stat label { display:block; margin-bottom:3px; color:var(--muted); font-size:11px; }
+    .stat strong { font-size:19px; }
+    .section-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:30px 0 14px; }
+    .section-heading h3 { margin:0; }
+    .mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .mode-card { padding:19px; border:1px solid var(--line); border-radius:15px; background:linear-gradient(150deg,#18243a,#111a2a); }
+    .mode-card p { min-height:44px; margin:0 0 16px; color:var(--muted); font-size:13px; }
+    .mode-icon { display:grid; place-items:center; width:38px; height:38px; margin-bottom:13px; border-radius:11px; background:#263657; color:var(--gold); font-weight:900; font-size:18px; }
+    .field-label { display:block; margin-bottom:7px; color:var(--muted); font-size:12px; }
+    input, select { width:100%; min-height:46px; padding:10px 12px; border:1px solid #34425b; border-radius:9px; outline:0; color:var(--text); background:#0a101d; }
+    input:focus,select:focus { border-color:var(--blue); box-shadow:0 0 0 3px #6d8cff22; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 15px; border:1px solid transparent; border-radius:9px; color:#fff; background:#506ff3; font-weight:750; transition:filter .15s, transform .15s; }
+    .btn:hover { filter:brightness(1.12); transform:translateY(-1px); }
+    .btn:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+    .btn.block { width:100%; margin-top:11px; }
+    .btn.gold-btn { color:#241b0b; background:var(--gold); }
+    .btn.secondary { border-color:#34425b; background:#202d43; }
+    .btn.danger { background:#a83c51; }
+    .btn.small { min-height:37px; padding:7px 11px; font-size:13px; }
+    .tournament-buttons { display:grid; gap:9px; }
+    .screen { display:none; }
+    .screen.active { display:block; }
+    .register { max-width:480px; margin:0 auto; padding:35px 0; text-align:center; }
+    .register .brand-mark { margin:0 auto 17px; }
+    .register p { margin-bottom:23px; }
+    .game-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .matchup { margin:20px 0 0; padding:14px; border:1px solid var(--line); border-radius:12px; background:#0b1220; text-align:center; font-weight:700; }
+    .status { min-height:25px; margin:20px 0 12px; color:var(--gold); text-align:center; font-weight:750; }
+    .board { display:grid; grid-template-columns:repeat(3, min(25vw, 112px)); gap:9px; justify-content:center; }
+    .cell { display:grid; place-items:center; width:min(25vw,112px); aspect-ratio:1; border:1px solid #34425b; border-radius:13px; color:var(--text); background:#19253a; font-size:clamp(40px,10vw,62px); font-weight:850; transition:background .15s, transform .15s; }
+    .cell:hover:not(:disabled) { transform:translateY(-2px); background:#243653; }
+    .cell:disabled { cursor:default; }
+    .cell.x { color:var(--red); }
+    .cell.o { color:var(--blue); }
+    .game-actions { display:flex; justify-content:center; margin-top:20px; }
+    .dashboard-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .tabs { display:flex; gap:8px; margin:23px 0 14px; }
+    .tabs .selected { border-color:#647fbd; background:#293958; }
+    .table-wrap { max-height:360px; overflow:auto; border:1px solid var(--line); border-radius:12px; background:#0b1220; }
+    table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; }
+    th,td { padding:11px 12px; border-bottom:1px solid #202c40; white-space:nowrap; }
+    th { position:sticky; top:0; z-index:1; color:#aab8cf; background:#1b2940; font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
+    tbody tr:last-child td { border-bottom:0; }
+    tr.user-row { background:#26365355; font-weight:750; }
+    .dash-action { margin-top:19px; padding:17px; border:1px solid var(--line); border-radius:13px; background:#0b1220; text-align:center; }
+    .dash-action p { margin:0 0 13px; font-weight:700; }
+    .dash-buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; }
+    .notice { margin-top:17px; color:var(--muted); font-size:12px; text-align:center; }
+    .toast { position:fixed; right:18px; bottom:18px; z-index:5; max-width:min(420px,calc(100vw - 36px)); padding:12px 16px; border:1px solid #40516f; border-radius:10px; background:#172235; box-shadow:0 12px 35px #0008; }
+    .overlay { position:fixed; inset:0; z-index:10; display:grid; place-items:center; padding:20px; background:#050811d9; }
+    .dialog { width:min(100%,440px); padding:25px; border:1px solid var(--line); border-radius:16px; background:var(--panel); box-shadow:0 22px 65px #000a; text-align:center; }
+    .dialog p { color:var(--muted); }
+    [hidden] { display:none !important; }
+    @media (max-width:680px) {
+      body { padding:17px 12px; }
+      .hero { grid-template-columns:1fr; gap:17px; }
+      .hero-art { min-height:145px; }
+      .glyphs { font-size:58px; }
+      .mode-grid { grid-template-columns:1fr; }
+      .mode-card p { min-height:0; }
+      .stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .profile { align-items:flex-start; flex-direction:column; }
+      .dashboard-head { align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">XO</span> XO ARENA</div>
+      <span class="eyebrow">Championship season</span>
+    </div>
+    <section class="shell">
+      <section id="register-screen" class="screen">
+        <div class="register">
+          <div class="brand-mark" aria-hidden="true">XO</div>
+          <div class="eyebrow gold">Your next match starts here</div>
+          <h1>Enter the arena.</h1>
+          <p class="muted">Choose your player name to save your career stats and join a championship circuit.</p>
+          <form id="register-form">
+            <label class="field-label" for="username">Player name</label>
+            <input id="username" maxlength="24" autocomplete="nickname" placeholder="e.g. Alex" required>
+            <button class="btn block" type="submit">Continue to arena</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="menu-screen" class="screen">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">Think fast. Play smart.</div>
+            <h1>Welcome to <span class="gold">XO Arena.</span></h1>
+            <p>Take on the computer, climb the league table, and claim your place in the World Cup.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="glyphs"><span>X</span><span>O</span></div></div>
+        </div>
+        <div class="divider"></div>
+        <section class="profile">
+          <div>
+            <div class="eyebrow">Player career</div>
+            <div id="profile-name" class="profile-name">Player</div>
+          </div>
+          <div class="stats" aria-label="Career statistics">
+            <div class="stat"><label>Played</label><strong id="stat-played">0</strong></div>
+            <div class="stat"><label>Wins</label><strong id="stat-wins" style="color:var(--green)">0</strong></div>
+            <div class="stat"><label>Losses</label><strong id="stat-losses" style="color:var(--red)">0</strong></div>
+            <div class="stat"><label>Draws</label><strong id="stat-draws">0</strong></div>
+            <div class="stat"><label>WC titles</label><strong id="stat-cups" class="gold">0</strong></div>
+          </div>
+        </section>
+        <div class="section-heading"><h3>Choose your challenge</h3><span class="eyebrow">Three ways to play</span></div>
+        <div class="mode-grid">
+          <article class="mode-card">
+            <div class="mode-icon" aria-hidden="true">AI</div>
+            <h3>Quick match</h3>
+            <p>Warm up against an opponent tuned to your skill level.</p>
+            <label class="field-label" for="difficulty">Opponent difficulty</label>
+            <select id="difficulty">
+              <option value="easy">Rookie</option>
+              <option value="medium">Challenger</option>
+              <option value="hard">Tactician</option>
+              <option value="expert">Unbeatable</option>
+            </select>
+            <button id="quick-match" class="btn block" type="button">Play quick match</button>
+          </article>
+          <article class="mode-card">
+            <div class="mode-icon" aria-hidden="true">🏆</div>
+            <h3>Tournament circuits</h3>
+            <p>Play every fixture, earn points, and fight through the playoffs.</p>
+            <div class="tournament-buttons">
+              <button class="btn gold-btn" data-track="league" type="button">Join Pro League <span class="muted">(20 players)</span></button>
+              <button class="btn gold-btn" data-track="worldcup" type="button">Enter World Cup <span class="muted">(50 players)</span></button>
+            </div>
+          </article>
+        </div>
+        <p class="notice">Your profile and tournament progress are saved on this device.</p>
+      </section>
+
+      <section id="dashboard-screen" class="screen">
+        <div class="dashboard-head">
+          <div><div class="eyebrow gold" id="track-kicker">Tournament</div><h2 id="dashboard-title">Circuit standings</h2></div>
+          <button id="exit-dashboard" class="btn secondary small" type="button">Main menu</button>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="btn secondary small selected" id="standings-tab" role="tab" type="button">Standings</button>
+          <button class="btn secondary small" id="fixtures-tab" role="tab" type="button">My fixtures</button>
+        </div>
+        <section id="standings-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rank</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead>
+              <tbody id="standings-body"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="fixtures-panel" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Match</th><th>Fixture</th><th>Status</th></tr></thead>
+              <tbody id="fixtures-body"></tbody>
+            </table>
+          </div>
+        </section>
+        <div class="dash-action">
+          <p id="next-match">Preparing your next fixture…</p>
+          <div class="dash-buttons">
+            <button id="play-tournament" class="btn gold-btn" type="button">Play next match</button>
+            <button id="reset-tournament" class="btn danger small" type="button">Reset circuit</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="game-screen" class="screen">
+        <div class="game-top">
+          <div><div class="eyebrow gold" id="game-mode-label">Arena match</div><h2>Make your move.</h2></div>
+          <button id="leave-game" class="btn secondary small" type="button">Exit match</button>
+        </div>
+        <div id="matchup" class="matchup">Player (X) vs Opponent (O)</div>
+        <div id="game-status" class="status" role="status" aria-live="polite">Your turn</div>
+        <div id="board" class="board" role="grid" aria-label="Tic-tac-toe board"></div>
+        <div class="notice">You are X. Get three in a row to win.</div>
+      </section>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="dialog-overlay" class="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="eyebrow gold">Arena result</div>
+      <h2 id="dialog-title">Match complete</h2>
+      <p id="dialog-message"></p>
+      <button id="dialog-close" class="btn gold-btn" type="button">Continue</button>
+    </div>
+  </div>
+  <script>
+    (() => {
+      "use strict";
+      const PROFILE_KEY = "xo_arena_profile_v1";
+      const TOURNAMENT_KEY = "xo_arena_tournament_v1";
+      const firstNames = ["Apex","Shadow","Alpha","Viper","Titan","Quantum","Blaze","Omega","Rogue","Matrix","Sonic","Hyper","Laser","Cyber","Vector","Phantom","Giga","Zenith","Neon","Cosmo","Aero","Delta","Pulse","Raptor","Volt","Nova","Orion","Echo","Ember","Atlas"];
+      const lastNames = ["Striker","Tactician","Bot","Engine","Hunter","Grid","Zero","Fury","Spectre","Storm","Blitz","Mech","Glitch","Phoenix","Rider","Nexus","Circuit","Musk","Cooper","Prince"];
+      const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      const $ = id => document.getElementById(id);
+      let profile = readStored(PROFILE_KEY, { username:"", played:0, wins:0, losses:0, draws:0, worldCupWins:0 });
+      let tournament = readStored(TOURNAMENT_KEY, null);
+      let mode = "quick", board = Array(9).fill(""), locked = false, activeFixture = null, aiTimer = null;
+      let toastTimer;
+
+      function readStored(key, fallback) {
+        try {
+          const value = localStorage.getItem(key);
+          return value ? JSON.parse(value) : fallback;
+        } catch (error) {
+          console.error(`Could not read ${key} from local storage.`, error);
+          return fallback;
+        }
+      }
+      function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+      function saveTournament() { localStorage.setItem(TOURNAMENT_KEY, JSON.stringify(tournament)); }
+      function showScreen(name) {
+        document.querySelectorAll(".screen").forEach(screen => screen.classList.toggle("active", screen.id === `${name}-screen`));
+      }
+      function updateProfile() {
+        $("profile-name").textContent = profile.username;
+        $("stat-played").textContent = profile.played;
+        $("stat-wins").textContent = profile.wins;
+        $("stat-losses").textContent = profile.losses;
+        $("stat-draws").textContent = profile.draws;
+        $("stat-cups").textContent = profile.worldCupWins;
+      }
+      function notify(message) {
+        $("toast").textContent = message;
+        $("toast").hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3000);
+      }
+      function uniqueNames(count) {
+        const names = new Set();
+        while (names.size < count) {
+          const name = `${firstNames[Math.floor(Math.random()*firstNames.length)]} ${lastNames[Math.floor(Math.random()*lastNames.length)]}`;
+          if (name !== profile.username) names.add(name);
+        }
+        return [...names];
+      }
+      function createTournament(track) {
+        const size = track === "league" ? 20 : 50;
+        const players = [{ id:0, name:profile.username, w:0, d:0, l:0, pts:0, isUser:true },
+          ...uniqueNames(size-1).map((name,index) => ({ id:index+1, name, w:0, d:0, l:0, pts:0, isUser:false }))];
+        const fixtures = [];
+        for (let opponent = 1; opponent < size; opponent++) {
+          fixtures.push({ id:fixtures.length+1, p1:0, p2:opponent, isUser:true, status:"scheduled", winner:null });
+        }
+        while (fixtures.length < (track === "league" ? 200 : 750)) {
+          const p1 = Math.floor(Math.random()*size), p2 = Math.floor(Math.random()*size);
+          if (p1 !== p2) fixtures.push({ id:fixtures.length+1, p1, p2, isUser:p1===0 || p2===0, status:"scheduled", winner:null });
+        }
+        tournament = { track, players, fixtures, stage:"league", playoffPlayers:[], playoffMatch:null };
+        saveTournament();
+        renderDashboard();
+        showScreen("dashboard");
+      }
+      function sortedPlayers() {
+        return [...tournament.players].sort((a,b) => b.pts-a.pts || (b.w-b.l)-(a.w-a.l) || a.name.localeCompare(b.name));
+      }
+      function recordResult(fixture, winner) {
+        fixture.status = "completed";
+        fixture.winner = winner;
+        const a = tournament.players[fixture.p1], b = tournament.players[fixture.p2];
+        if (winner === null) { a.d++; b.d++; a.pts++; b.pts++; }
+        else {
+          const win = tournament.players[winner], lose = tournament.players[winner === fixture.p1 ? fixture.p2 : fixture.p1];
+          win.w++; win.pts += 3; lose.l++;
+        }
+      }
+      function simulateBackground() {
+        const userFixtures = tournament.fixtures.filter(f => f.isUser);
+        const progress = userFixtures.filter(f => f.status === "completed").length / userFixtures.length;
+        let completed = tournament.fixtures.filter(f => f.status === "completed").length;
+        const target = Math.floor(progress * tournament.fixtures.length);
+        for (const fixture of tournament.fixtures) {
+          if (completed >= target) break;
+          if (fixture.status === "scheduled" && !fixture.isUser) {
+            const roll = Math.random();
+            recordResult(fixture, roll < .43 ? fixture.p1 : roll < .86 ? fixture.p2 : null);
+            completed++;
+          }
+        }
+      }
+      function renderDashboard() {
+        if (!tournament) return;
+        simulateBackground();
+        $("track-kicker").textContent = tournament.track === "league" ? "20-player circuit" : "50-player championship";
+        $("dashboard-title").textContent = tournament.stage === "league" ? "Circuit standings" : "Playoff bracket";
+        const body = $("standings-body");
+        body.replaceChildren();
+        sortedPlayers().forEach((player,index) => {
+          const row = document.createElement("tr");
+          if (player.isUser) row.className = "user-row";
+          [index+1, `${player.name}${player.isUser ? " (You)" : ""}`, player.w+player.d+player.l, player.w, player.d, player.l, player.pts]
+            .forEach(value => { const cell=document.createElement("td"); cell.textContent=value; row.append(cell); });
+          body.append(row);
+        });
+        const fixturesBody = $("fixtures-body");
+        fixturesBody.replaceChildren();
+        tournament.fixtures.filter(f => f.isUser).forEach(f => {
+          const row=document.createElement("tr");
+          const opponent=tournament.players[f.p1===0 ? f.p2 : f.p1];
+          let result="Scheduled";
+          if (f.status==="completed") result=f.winner===null ? "Draw" : tournament.players[f.winner].name+" won";
+          [(`#${f.id}`), `${profile.username} vs ${opponent.name}`, result].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;row.append(cell);});
+          fixturesBody.append(row);
+        });
+        const next = tournament.stage === "league" ? tournament.fixtures.find(f => f.isUser && f.status==="scheduled") : null;
+        if (tournament.stage === "league" && !next) {
+          simulateRemaining();
+          startPlayoffs();
+        }
+        if (tournament.stage === "league") {
+          const fixture=tournament.fixtures.find(f => f.isUser && f.status==="scheduled");
+          $("next-match").textContent=fixture ? `League match · vs ${tournament.players[fixture.p1===0?fixture.p2:fixture.p1].name}` : "Finalizing league standings…";
+          $("play-tournament").textContent="Play next match";
+          $("play-tournament").hidden=!fixture;
+        } else if (tournament.stage === "completed") {
+          $("next-match").textContent=`${tournament.champion} wins the ${tournament.track==="worldcup"?"World Cup":"Pro League"}!`;
+          $("play-tournament").hidden=true;
+        } else {
+          $("next-match").textContent=`${tournament.stage.replace("-", " ")} · ${tournament.playoffMatch.p1Name} vs ${tournament.playoffMatch.p2Name}`;
+          $("play-tournament").textContent="Play playoff match";
+          $("play-tournament").hidden=false;
+        }
+        saveTournament();
+      }
+      function simulateRemaining() {
+        tournament.fixtures.forEach(f => {
+          if (f.status==="scheduled") {
+            const r=Math.random();
+            recordResult(f,r<.45?f.p1:r<.9?f.p2:null);
+          }
+        });
+      }
+      function startPlayoffs() {
+        tournament.playoffPlayers=sortedPlayers().slice(0,4).map(p=>p.id);
+        tournament.stage="semi-final1";
+        setPlayoffMatch(tournament.playoffPlayers[0],tournament.playoffPlayers[1]);
+        saveTournament();
+      }
+      function setPlayoffMatch(p1,p2) {
+        tournament.playoffMatch={p1,p2,p1Name:tournament.players[p1].name,p2Name:tournament.players[p2].name};
+      }
+      function dashboardAction() {
+        if (!tournament) return;
+        if (tournament.stage==="league") {
+          const fixture=tournament.fixtures.find(f=>f.isUser&&f.status==="scheduled");
+          if (fixture) { activeFixture=fixture.id; launchGame("tournament",tournament.players[fixture.p1===0?fixture.p2:fixture.p1].name); }
+        } else if (tournament.stage==="completed") {
+          notify("This circuit is complete. Reset it to compete again.");
+        } else {
+          const match=tournament.playoffMatch;
+          if (match.p1===0||match.p2===0) launchGame("playoff",match.p1===0?match.p2Name:match.p1Name);
+          else {
+            resolvePlayoff(Math.random()<.5?match.p1:match.p2);
+            renderDashboard();
+          }
+        }
+      }
+      function resolvePlayoff(winner) {
+        const match=tournament.playoffMatch;
+        if (tournament.stage==="semi-final1") {
+          tournament.semi1Winner=winner; tournament.semi1Loser=winner===match.p1?match.p2:match.p1;
+          tournament.stage="eliminator"; setPlayoffMatch(tournament.playoffPlayers[2],tournament.playoffPlayers[3]);
+        } else if (tournament.stage==="eliminator") {
+          tournament.stage="semi-final2"; setPlayoffMatch(tournament.semi1Loser,winner);
+        } else if (tournament.stage==="semi-final2") {
+          tournament.stage="final"; setPlayoffMatch(tournament.semi1Winner,winner);
+        } else if (tournament.stage==="final") {
+          tournament.stage="completed"; tournament.champion=tournament.players[winner].name;
+          if (winner===0 && tournament.track==="worldcup") { profile.worldCupWins++; saveProfile(); updateProfile(); }
+          saveTournament();
+          $("dialog-title").textContent=winner===0?"Champion!":"Circuit complete";
+          $("dialog-message").textContent=winner===0 ? `You won the ${tournament.track==="worldcup"?"World Cup":"Pro League"}!` : `${tournament.champion} takes the title.`;
+          $("dialog-overlay").hidden=false;
+        }
+        saveTournament();
+      }
+      function launchGame(gameMode, opponent) {
+        mode=gameMode; board=Array(9).fill(""); locked=false;
+        $("game-mode-label").textContent=gameMode==="quick"?"Quick match":gameMode==="playoff"?"Playoff match":"League match";
+        $("matchup").textContent=`${profile.username} (X)  vs  ${opponent} (O)`;
+        $("game-status").textContent="Your turn";
+        renderBoard();
+        showScreen("game");
+      }
+      function renderBoard() {
+        const container=$("board");
+        container.replaceChildren();
+        board.forEach((value,index)=>{
+          const cell=document.createElement("button");
+          cell.type="button"; cell.className=`cell ${value.toLowerCase()}`; cell.textContent=value;
+          cell.disabled=locked||Boolean(value);
+          cell.setAttribute("role","gridcell");
+          cell.setAttribute("aria-label",`Square ${index+1}${value?`, ${value}`:", empty"}`);
+          cell.addEventListener("click",()=>playMove(index));
+          container.append(cell);
+        });
+      }
+      function hasWon(sign) { return lines.some(line=>line.every(index=>board[index]===sign)); }
+      function playMove(index) {
+        if (locked||board[index]) return;
+        board[index]="X";
+        if (finishIfOver()) return;
+        locked=true; $("game-status").textContent="Opponent is thinking…"; renderBoard();
+        aiTimer=setTimeout(()=>{
+          if (mode==="playoff") { board[bestMove("O")]="O"; }
+          else board[chooseMove()] = "O";
+          if (!finishIfOver()) { locked=false; $("game-status").textContent="Your turn"; renderBoard(); }
+        },350);
+        renderBoard();
+      }
+      function bestMove(sign) {
+        const open=board.map((v,i)=>v===""?i:-1).filter(i=>i>=0);
+        for (const index of open) { board[index]=sign; const win=hasWon(sign); board[index]=""; if(win)return index; }
+        const other=sign==="O"?"X":"O";
+        for (const index of open) { board[index]=other; const win=hasWon(other); board[index]=""; if(win)return index; }
+        if(open.includes(4))return 4;
+        const corners=open.filter(i=>[0,2,6,8].includes(i));
+        return (corners.length?corners:open)[Math.floor(Math.random()*(corners.length||open.length))];
+      }
+      function chooseMove() {
+        const level=$("difficulty").value;
+        const open=board.map((v,i)=>v===""?i:-1).filter(i=>i>=0);
+        if(level==="expert") return minimaxMove();
+        if(level==="hard") {
+          if(Math.random()>=.2)return bestMove("O");
+          return open[Math.floor(Math.random()*open.length)];
+        }
+        if(level==="medium") {
+          for(const i of open){board[i]="O";const win=hasWon("O");board[i]="";if(win)return i;}
+          for(const i of open){board[i]="X";const win=hasWon("X");board[i]="";if(win)return i;}
+        }
+        if(level==="easy" && Math.random()<.55)return open[Math.floor(Math.random()*open.length)];
+        return bestMove("O");
+      }
+      function minimaxMove() {
+        let bestScore=-Infinity, move=4;
+        for(let i=0;i<9;i++) if(!board[i]) {
+          board[i]="O"; const score=minimax(false,0); board[i]="";
+          if(score>bestScore){bestScore=score;move=i;}
+        }
+        return move;
+      }
+      function minimax(maximizing,depth) {
+        if(hasWon("O"))return 10-depth;
+        if(hasWon("X"))return depth-10;
+        if(board.every(Boolean))return 0;
+        let best=maximizing?-Infinity:Infinity;
+        for(let i=0;i<9;i++) if(!board[i]) {
+          board[i]=maximizing?"O":"X";
+          const score=minimax(!maximizing,depth+1);
+          board[i]="";
+          best=maximizing?Math.max(best,score):Math.min(best,score);
+        }
+        return best;
+      }
+      function finishIfOver() {
+        if(hasWon("X")) { finishMatch("win"); return true; }
+        if(hasWon("O")) { finishMatch("loss"); return true; }
+        if(board.every(Boolean)) { finishMatch("draw"); return true; }
+        return false;
+      }
+      function finishMatch(outcome) {
+        locked=true; clearTimeout(aiTimer); renderBoard();
+        if(mode==="quick") {
+          profile.played++;
+          if(outcome==="win")profile.wins++;
+          else if(outcome==="loss")profile.losses++;
+          else profile.draws++;
+          saveProfile(); updateProfile();
+        } else if(mode==="tournament") {
+          profile.played++;
+          if(outcome==="win")profile.wins++;
+          else if(outcome==="loss")profile.losses++;
+          else profile.draws++;
+          const fixture=tournament.fixtures.find(f=>f.id===activeFixture);
+          recordResult(fixture,outcome==="win"?0:outcome==="loss"?(fixture.p1===0?fixture.p2:fixture.p1):null);
+          saveProfile(); updateProfile(); saveTournament();
+        }
+        const messages={win:"Victory! You got three in a row.",loss:"The opponent takes this round.",draw:"It's a draw."};
+        $("game-status").textContent=messages[outcome];
+        $("dialog-title").textContent=outcome==="win"?"Victory!":outcome==="loss"?"Match lost":"It's a draw";
+        $("dialog-message").textContent=messages[outcome];
+        setTimeout(()=>{ $("dialog-overlay").hidden=false; },650);
+      }
+      function leaveGame() {
+        clearTimeout(aiTimer);
+        if(mode==="quick") showScreen("menu");
+        else { renderDashboard(); showScreen("dashboard"); }
+      }
+      $("register-form").addEventListener("submit",event=>{
+        event.preventDefault();
+        const name=$("username").value.trim();
+        if(!name)return;
+        profile.username=name; saveProfile(); updateProfile(); showScreen("menu");
+      });
+      $("quick-match").addEventListener("click",()=>launchGame("quick","Arena AI"));
+      document.querySelectorAll("[data-track]").forEach(button=>button.addEventListener("click",()=>{
+        const track=button.dataset.track;
+        if(tournament&&tournament.track===track&&tournament.stage!=="completed") {
+          tournament.players[0].name=profile.username; renderDashboard(); showScreen("dashboard");
+        } else createTournament(track);
+      }));
+      $("play-tournament").addEventListener("click",dashboardAction);
+      $("exit-dashboard").addEventListener("click",()=>showScreen("menu"));
+      $("leave-game").addEventListener("click",leaveGame);
+      $("standings-tab").addEventListener("click",()=>{
+        $("standings-panel").hidden=false; $("fixtures-panel").hidden=true;
+        $("standings-tab").classList.add("selected"); $("fixtures-tab").classList.remove("selected");
+      });
+      $("fixtures-tab").addEventListener("click",()=>{
+        $("standings-panel").hidden=true; $("fixtures-panel").hidden=false;
+        $("fixtures-tab").classList.add("selected"); $("standings-tab").classList.remove("selected");
+      });
+      $("reset-tournament").addEventListener("click",()=>{
+        if(tournament&&confirm("Reset this tournament? Your circuit standings and fixtures will be cleared.")) createTournament(tournament.track);
+      });
+      $("dialog-close").addEventListener("click",()=>{
+        $("dialog-overlay").hidden=true;
+        if(tournament&&tournament.stage==="completed") { localStorage.removeItem(TOURNAMENT_KEY); tournament=null; showScreen("menu"); }
+        else if(mode==="quick") showScreen("menu");
+        else { renderDashboard(); showScreen("dashboard"); }
+      });
+      if(!profile||typeof profile!=="object") profile={username:"",played:0,wins:0,losses:0,draws:0,worldCupWins:0};
+      profile={username:profile.username||"",played:Number(profile.played)||0,wins:Number(profile.wins)||0,losses:Number(profile.losses)||0,draws:Number(profile.draws??profile.ties)||0,worldCupWins:Number(profile.worldCupWins)||0};
+      if(!profile.username) showScreen("register");
+      else { updateProfile(); showScreen("menu"); }
+    })();
+  </script>
+</body>
+</html>
